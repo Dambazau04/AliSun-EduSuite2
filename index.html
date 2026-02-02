@@ -37,6 +37,7 @@
                         'fade-in': 'fadeIn 0.5s ease-out',
                         'slide-up': 'slideUp 0.6s ease-out',
                         'bounce-slow': 'bounce 3s infinite',
+                        'pulse-fast': 'pulse 1s cubic-bezier(0.4, 0, 0.6, 1) infinite',
                     },
                     keyframes: {
                         fadeIn: {
@@ -71,14 +72,22 @@
 
         /* Loading Spinner */
         .loader {
-            border: 4px solid #f3f3f3;
-            border-top: 4px solid #D32F2F;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #D32F2F;
             border-radius: 50%;
-            width: 40px;
-            height: 40px;
+            width: 24px;
+            height: 24px;
             animation: spin 1s linear infinite;
         }
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* Cursor for Typing Effect */
+        .typing-cursor::after {
+            content: '|';
+            animation: blink 1s step-start infinite;
+            color: #D32F2F;
+        }
+        @keyframes blink { 50% { opacity: 0; } }
 
         /* CEO Stamp CSS */
         .ceo-stamp {
@@ -96,25 +105,32 @@
             font-size: 10px;
             transform: rotate(-15deg);
             opacity: 0.8;
-            mask-image: url('https://www.transparenttextures.com/patterns/grunge-wall.png'); /* Texture effect */
+            mask-image: url('https://www.transparenttextures.com/patterns/grunge-wall.png');
         }
 
-        /* Print Styles - CRITICAL */
+        /* --- PRINT VISIBILITY CONTROL --- */
+        /* By default, hide print containers on screen */
+        .print-container {
+            display: none; 
+        }
+
         @media print {
-            body * { visibility: hidden; }
-            .print-container, .print-container * { visibility: visible; }
-            .print-container {
+            /* Hide body content */
+            body > *:not(.print-container) { display: none !important; }
+            /* Hide all print containers by default */
+            .print-container { display: none !important; }
+            /* Show ONLY the active print container */
+            .print-container.active-print { 
+                display: block !important; 
                 position: absolute;
-                left: 0;
                 top: 0;
+                left: 0;
                 width: 100%;
-                margin: 0;
-                padding: 0;
+                visibility: visible !important;
                 background: white;
+                z-index: 9999;
             }
             .no-print { display: none !important; }
-            
-            /* Force A4 Page Breaks */
             .page-break { page-break-after: always; }
         }
 
@@ -143,7 +159,17 @@
 
         /* Mobile specific adjustments */
         @media (max-width: 768px) {
-            .a4-portrait, .a4-landscape { width: 100%; height: auto; padding: 10px; }
+            .a4-portrait, .a4-landscape { 
+                width: 100%; 
+                height: auto; 
+                padding: 15px; 
+                box-shadow: none;
+            }
+            /* Adjust text size for mobile on home screen */
+            #typewriter-text {
+                font-size: 1rem;
+                line-height: 1.5;
+            }
         }
     </style>
 </head>
@@ -151,7 +177,7 @@
 
     <!-- Global Loader -->
     <div id="global-loader" class="fixed inset-0 z-50 bg-white flex flex-col items-center justify-center">
-        <div class="loader mb-4"></div>
+        <div class="loader w-12 h-12 mb-4"></div>
         <h2 class="text-brand-blue font-bold text-xl animate-pulse">AliSun EduSuite Loading...</h2>
     </div>
 
@@ -188,21 +214,24 @@
         
         <!-- 1. HOME SCREEN -->
         <section id="screen-home" class="screen block">
-            <div class="relative bg-gradient-to-br from-brand-blue to-gray-900 text-white py-20 px-4 overflow-hidden">
+            <div class="relative bg-gradient-to-br from-brand-blue to-gray-900 text-white py-20 px-4 overflow-hidden min-h-[60vh] flex items-center">
                 <!-- Decorative Circles -->
                 <div class="absolute top-0 right-0 w-64 h-64 bg-brand-red rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-bounce-slow"></div>
                 <div class="absolute bottom-0 left-0 w-64 h-64 bg-blue-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20"></div>
 
                 <div class="container mx-auto text-center relative z-10 animate-slide-up">
-                    <h2 class="text-4xl md:text-6xl font-extrabold mb-6">Master Your <span class="text-brand-red">JAMB</span> Exams</h2>
-                    <p class="text-lg md:text-xl text-gray-300 mb-8 max-w-2xl mx-auto">
-                        Experience the most realistic CBT environment with AliSun EduSuite. Professional, beautiful, and designed for your success.
-                    </p>
-                    <div class="flex flex-col md:flex-row justify-center gap-4">
-                        <button onclick="router('register')" class="bg-brand-red text-white px-8 py-3 rounded-full font-bold text-lg hover:bg-red-700 transition shadow-lg hover:shadow-red-500/50">
+                    <h2 class="text-3xl md:text-6xl font-extrabold mb-6">Master Your <span class="text-brand-red">JAMB</span> Exams</h2>
+                    
+                    <!-- Writing Animation Container -->
+                    <div class="h-24 md:h-16 mb-8 flex justify-center items-center">
+                        <p id="typewriter-text" class="text-lg md:text-xl text-gray-300 max-w-2xl mx-auto typing-cursor"></p>
+                    </div>
+
+                    <div class="flex flex-col md:flex-row justify-center gap-4 mt-4">
+                        <button onclick="router('register')" class="bg-brand-red text-white px-8 py-3 rounded-full font-bold text-lg hover:bg-red-700 transition shadow-lg hover:shadow-red-500/50 transform active:scale-95">
                             Start Registration <i class="fas fa-arrow-right ml-2"></i>
                         </button>
-                        <button onclick="router('login')" class="bg-transparent border-2 border-white text-white px-8 py-3 rounded-full font-bold text-lg hover:bg-white hover:text-brand-blue transition">
+                        <button onclick="router('login')" class="bg-transparent border-2 border-white text-white px-8 py-3 rounded-full font-bold text-lg hover:bg-white hover:text-brand-blue transition transform active:scale-95">
                             Student Login
                         </button>
                     </div>
@@ -303,7 +332,7 @@
                                 <input type="password" id="login-pass" required class="w-full pl-10 pr-4 py-3 rounded-lg border border-gray-300 focus:border-brand-blue outline-none" placeholder="Password">
                             </div>
                         </div>
-                        <button type="submit" id="login-btn" class="w-full bg-brand-red text-white py-3 rounded-lg font-bold hover:bg-red-700 transition">
+                        <button type="submit" id="login-btn" class="w-full bg-brand-red text-white py-3 rounded-lg font-bold hover:bg-red-700 transition flex justify-center items-center">
                             Login
                         </button>
                     </form>
@@ -320,7 +349,7 @@
                 <!-- Sidebar -->
                 <aside class="w-full md:w-64 bg-brand-blue text-white flex-shrink-0">
                     <div class="p-6 text-center border-b border-blue-800">
-                        <div class="w-24 h-24 mx-auto rounded-full bg-white p-1 mb-3">
+                        <div class="w-24 h-24 mx-auto rounded-full bg-white p-1 mb-3 border-2 border-brand-red">
                             <img id="dash-photo" src="" class="w-full h-full rounded-full object-cover">
                         </div>
                         <h3 id="dash-name" class="font-bold text-lg truncate">Student Name</h3>
@@ -549,10 +578,10 @@
         </div>
     </footer>
 
-    <!-- PRINTABLES (Hidden normally, Visible on Print) -->
+    <!-- PRINTABLES (Visible ONLY when printing) -->
     
     <!-- 1. APPLICATION FORM (A4 Portrait) -->
-    <div id="print-app-form" class="print-container no-print">
+    <div id="print-app-form" class="print-container">
         <div class="a4-portrait relative">
             <!-- Header -->
             <div class="flex items-center justify-between border-b-4 border-brand-blue pb-4 mb-8">
@@ -611,7 +640,7 @@
     </div>
 
     <!-- 2. CERTIFICATE (A4 Landscape) -->
-    <div id="print-certificate" class="print-container no-print">
+    <div id="print-certificate" class="print-container">
         <div class="a4-landscape border-[10px] border-double border-brand-blue p-8">
             <!-- Corner Decor -->
             <div class="absolute top-4 left-4 w-16 h-16 border-t-4 border-l-4 border-brand-red"></div>
@@ -730,7 +759,35 @@
                 activeScreen.classList.add('animate-fade-in');
             }
             window.scrollTo(0,0);
+            
+            // Trigger animation only on home
+            if(screenName === 'home') startTypewriter();
         };
+
+        // TYPEWRITER EFFECT
+        const textToType = "Experience the most realistic CBT environment with AliSun EduSuite. Professional, beautiful, and designed for your success.";
+        let typeIndex = 0;
+        let typeInterval = null;
+
+        function startTypewriter() {
+            const el = document.getElementById('typewriter-text');
+            el.innerText = '';
+            typeIndex = 0;
+            if (typeInterval) clearInterval(typeInterval);
+            
+            typeInterval = setInterval(() => {
+                if (typeIndex < textToType.length) {
+                    el.innerText += textToType.charAt(typeIndex);
+                    typeIndex++;
+                } else {
+                    clearInterval(typeInterval);
+                }
+            }, 30); // Speed
+        }
+
+        // Start animation on load
+        window.addEventListener('load', () => startTypewriter());
+
 
         window.showAlert = (msg, type = 'success') => {
             const div = document.createElement('div');
@@ -780,13 +837,16 @@
         window.handleRegistration = async (e) => {
             e.preventDefault();
             const btn = document.getElementById('reg-btn');
+            const originalBtnText = btn.innerHTML;
+            btn.disabled = true;
             btn.innerHTML = '<div class="loader w-6 h-6 border-white border-t-transparent"></div>';
             
             const isOpen = await checkRegStatus();
             if(!isOpen) {
                 document.getElementById('reg-status-msg').innerText = "Registration is currently CLOSED by Admin.";
                 document.getElementById('reg-status-msg').classList.remove('hidden');
-                btn.innerText = 'Submit Registration';
+                btn.innerHTML = originalBtnText;
+                btn.disabled = false;
                 return;
             }
 
@@ -798,7 +858,8 @@
 
             if(!photoSrc || photoSrc === window.location.href) {
                 showAlert("Please upload a passport photo.", "error");
-                btn.innerText = 'Submit Registration';
+                btn.innerHTML = originalBtnText;
+                btn.disabled = false;
                 return;
             }
 
@@ -821,7 +882,8 @@
             } catch (error) {
                 showAlert(error.message, "error");
             } finally {
-                btn.innerText = 'Submit Registration';
+                btn.innerHTML = originalBtnText;
+                btn.disabled = false;
             }
         };
 
@@ -830,24 +892,33 @@
             const email = document.getElementById('login-email').value;
             const pass = document.getElementById('login-pass').value;
             const btn = document.getElementById('login-btn');
+            
+            // Immediate UI feedback
+            const originalText = btn.innerText;
+            btn.innerHTML = '<div class="loader w-5 h-5 border-white border-t-transparent"></div>';
+            btn.disabled = true;
 
-            // ADMIN HARDCODED CHECK
+            // ADMIN HARDCODED CHECK (Instant)
             if(email === 'dambazaualiyu@gmail.com' && pass === 'Habeeb@1') {
-                isAdmin = true;
-                currentUser = { name: 'Admin', email: email, role: 'admin' };
-                showAlert("Welcome Admin!");
-                initAdminPanel();
-                router('admin');
+                setTimeout(() => { // Small timeout for UI smoothness
+                    isAdmin = true;
+                    currentUser = { name: 'Admin', email: email, role: 'admin' };
+                    showAlert("Welcome Admin!");
+                    initAdminPanel();
+                    router('admin');
+                    btn.innerText = originalText;
+                    btn.disabled = false;
+                }, 500);
                 return;
             }
 
-            btn.innerText = 'Verifying...';
             try {
                 await signInWithEmailAndPassword(auth, email, pass);
-                // Listener handles routing
+                // Listener handles routing, button reset handled in listener or below
             } catch (error) {
                 showAlert("Invalid Credentials", "error");
-                btn.innerText = 'Login';
+                btn.innerText = originalText;
+                btn.disabled = false;
             }
         };
 
@@ -868,6 +939,12 @@
                     currentUser = { uid: user.uid, ...docSnap.data() };
                     if(!isAdmin) initStudentDash();
                 }
+            }
+            // Reset login button if still on login screen (handles edge cases)
+            const loginBtn = document.getElementById('login-btn');
+            if(loginBtn) {
+                loginBtn.innerText = 'Login';
+                loginBtn.disabled = false;
             }
         });
 
@@ -921,13 +998,16 @@
 
         window.startExam = async () => {
             const btn = document.getElementById('btn-start-exam');
+            const originalText = btn.innerText;
             btn.innerText = "Loading Questions...";
+            btn.disabled = true;
             
             // Fetch Questions
             const qSnap = await getDocs(collection(db, "questions"));
             if (qSnap.empty) {
                 showAlert("No questions available yet. Please contact admin.", "error");
-                btn.innerText = "Start Exam Now";
+                btn.innerText = originalText;
+                btn.disabled = false;
                 return;
             }
 
@@ -957,6 +1037,9 @@
                     submitExam();
                 }
             }, 1000);
+
+            btn.innerText = originalText;
+            btn.disabled = false;
         };
 
         window.loadQuestion = (index) => {
@@ -1130,9 +1213,10 @@
             });
 
             // Show Print container
-            document.getElementById('print-app-form').classList.remove('no-print');
+            const container = document.getElementById('print-app-form');
+            container.classList.add('active-print');
             window.print();
-            document.getElementById('print-app-form').classList.add('no-print');
+            container.classList.remove('active-print');
         };
 
         window.printCertificate = () => {
@@ -1142,7 +1226,8 @@
             document.getElementById('cert-score').innerText = `${currentUser.lastScore}%`;
             document.getElementById('cert-date').innerText = new Date().toLocaleDateString();
 
-            document.getElementById('print-certificate').classList.remove('no-print');
+            const container = document.getElementById('print-certificate');
+            container.classList.add('active-print');
             
             // Add landscape class to body just for print logic helper if needed, 
             // but CSS @page usually handles this better.
@@ -1153,7 +1238,7 @@
             window.print();
             
             document.head.removeChild(style);
-            document.getElementById('print-certificate').classList.add('no-print');
+            container.classList.remove('active-print');
         };
 
     </script>
